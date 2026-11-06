@@ -91,12 +91,10 @@
   "Prepare a simple writing layout for `org-capture'."
   (delete-other-windows)
   (when (>= (window-total-width) 160)
-    (let ((original-buffer (org-capture-get :original-buffer))
+    (let ((original-buffer (org-capture-get :original-buffer 'local))
           (right-window (split-window-right 90)))
       (when (buffer-live-p original-buffer)
         (set-window-buffer right-window original-buffer)))))
-(with-eval-after-load 'org-capture
-  (add-hook 'org-capture-mode-hook #'my/org-capture-setup-windows))
 
 (let ((org-capture-file-diary "diary.org")
       (org-capture-file-capture "capture.org")
@@ -115,10 +113,12 @@
            "%U\\\\\n%?%i" :kill-buffer t :empty-lines 1)
           ("d" "Diary :: 日记"
            entry (file+olp+datetree ,org-capture-file-diary)
-           "* %U\n%?" :kill-buffer t)
+           "* %U\n%?" :kill-buffer t
+           :hook my/org-capture-setup-windows)
           ("b" "笔记 :: 小文"
            entry (file ,org-capture-file-biji)
-           "* %U\n%?" :kill-buffer t)
+           "* %U\n%?" :kill-buffer t
+           :hook my/org-capture-setup-windows)
           ;; ("i" "Tasks, for Journal"
           ;;  entry (file+olp+datetree ,org-capture-file-inbox)
           ;;  "* TODO %?\n:LOGBOOK:\n- State \"TODO\"       from              %U\n:END:\n")
