@@ -99,24 +99,31 @@ Also apply the toggle immediately to current buffer when it's a `prog-mode'."
 ;; tree-sitter
 (when (and (fboundp 'treesit-available-p)
            (treesit-available-p))
-  (setq treesit-language-source-alist
-        `((python "https://github.com/tree-sitter/tree-sitter-python")
-          (bash "https://github.com/tree-sitter/tree-sitter-bash")
-          (elisp "https://github.com/Wilfred/tree-sitter-elisp")
-          (c "https://github.com/tree-sitter/tree-sitter-c"
-             ,(when (< (treesit-library-abi-version) 15) "v0.23.4"))
-          (cpp "https://github.com/tree-sitter/tree-sitter-cpp")
-          (go "https://github.com/tree-sitter/tree-sitter-go")
-          (html "https://github.com/tree-sitter/tree-sitter-html")
-          (json "https://github.com/tree-sitter/tree-sitter-json")
-          (markdown "https://github.com/tree-sitter-grammars/tree-sitter-markdown")
-          (rust "https://github.com/tree-sitter/tree-sitter-rust")
-          (yaml "https://github.com/tree-sitter-grammars/tree-sitter-yaml"
-                ,(when (< (treesit-library-abi-version) 15) "v0.7.0"))
-          (toml "https://github.com/tree-sitter/tree-sitter-toml")
-          (javascript "https://github.com/tree-sitter/tree-sitter-javascript")
-          (typescript "https://github.com/tree-sitter/tree-sitter-typescript"))
-        treesit-font-lock-level 4)
+  (require 'treesit)
+  (setq treesit-font-lock-level 4)
+  ;; Emacs 31+ modes register their own tested grammar recipes when loaded.
+  (when (< emacs-major-version 31)
+    (setq treesit-language-source-alist
+          `((python "https://github.com/tree-sitter/tree-sitter-python"
+                    ,(when (< (treesit-library-abi-version) 15) "v0.23.6"))
+            (bash "https://github.com/tree-sitter/tree-sitter-bash")
+            (c "https://github.com/tree-sitter/tree-sitter-c"
+               ,(when (< (treesit-library-abi-version) 15) "v0.23.4"))
+            (cpp "https://github.com/tree-sitter/tree-sitter-cpp")
+            (go "https://github.com/tree-sitter/tree-sitter-go")
+            (html "https://github.com/tree-sitter/tree-sitter-html")
+            (json "https://github.com/tree-sitter/tree-sitter-json")
+            (markdown "https://github.com/tree-sitter-grammars/tree-sitter-markdown")
+            (rust "https://github.com/tree-sitter/tree-sitter-rust")
+            (yaml "https://github.com/tree-sitter-grammars/tree-sitter-yaml"
+                  ,(when (< (treesit-library-abi-version) 15) "v0.7.0"))
+            (toml "https://github.com/tree-sitter/tree-sitter-toml")
+            (javascript "https://github.com/tree-sitter/tree-sitter-javascript")
+            (typescript "https://github.com/tree-sitter/tree-sitter-typescript"))))
+  ;; No built-in mode supplies an Elisp grammar recipe.
+  (unless (assq 'elisp treesit-language-source-alist)
+    (add-to-list 'treesit-language-source-alist
+                 '(elisp "https://github.com/Wilfred/tree-sitter-elisp")))
   (dolist (remap '((python-mode . python-ts-mode)
                    (c-mode . c-ts-mode)
                    (c++-mode . c++-ts-mode)
