@@ -5,21 +5,20 @@
 ;; Mutually exclusive with init-consult.  Shared bindings keep the
 ;; same muscle memory: C-c v resumes the last session, C-c g searches
 ;; `default-directory' and C-c g again widens to the whole project,
-;; C-c SPC opens the projectile switcher.
+;; C-c SPC finds a project file (init-utils).
 ;;
 ;; Commands:
 ;;   my/helm-do-grep                plain recursive grep in
 ;;                                  `default-directory'
-;;   helm-grep-ag-projectile        ripgrep in the projectile project
-;;   helm-grep-ag-projectile-again  widen a helm grep session to the
+;;   my/helm-grep-ag-project        ripgrep in the current project
+;;   my/helm-grep-ag-project-again  widen a helm grep session to the
 ;;                                  whole project
 ;;
 ;; Key bindings:
 ;;   M-x, C-x C-f, C-x b, M-y, C-x r b  remapped to helm versions
 ;;   C-c v              helm-resume
 ;;   C-c g              helm-do-grep-ag, C-c g again for the project
-;;   C-c G / M-s g      helm-grep-ag-projectile
-;;   C-c SPC            helm-projectile
+;;   C-c G / M-s g      my/helm-grep-ag-project
 ;;   M-g i / M-g I      helm-semantic-or-imenu / helm-imenu-in-all-buffers
 ;;   M-g p / M-g P      helm-browse-project / helm-projects-history
 ;;   M-s d              helm-find
@@ -176,38 +175,30 @@
   :after (helm flyspell-correct))
 
 
-(ensure-package 'helm-projectile)
-(use-package helm-projectile
-  :after (helm projectile helm-files)
-  :init
-  (helm-projectile-on)
-  :config
-  (defun helm-grep-ag-projectile ()
-    "Search projectile project with ripgrep"
-    (interactive)
-    (let ((project-root (or (projectile-project-root)
-                            (error "You're not in a project"))))
-      (helm-grep-ag project-root nil)))
-  (defun helm-grep-ag-projectile-again ()
-    "Search projectile project with ripgrep, within a helm grep session.
+(defun my/helm-project-root ()
+  "Return the root of the current project, or signal an error."
+  (if-let* ((project (project-current)))
+      (project-root project)
+    (user-error "You're not in a project")))
+(defun my/helm-grep-ag-project ()
+  "Search the current project with ripgrep."
+  (interactive)
+  (require 'helm-grep)
+  (helm-grep-ag (my/helm-project-root) nil))
+(defun my/helm-grep-ag-project-again ()
+  "Search the current project with ripgrep, within a helm grep session.
 Keep the current pattern as the input of the new session."
-    (interactive)
-    (let ((project-root (or (projectile-project-root)
-                            (error "You're not in a project")))
-          (input helm-pattern))
-      (with-helm-alive-p
-        (helm-run-after-exit
-         (lambda ()
-           (helm-grep-ag-1 project-root nil input))))))
-  :bind
-  ;; ("C-c j". helm-grep-ag-projectile)
-  (:map projectile-mode-map
-        ("C-c G" . helm-grep-ag-projectile)
-        ("M-s g" . helm-grep-ag-projectile))
-  (:map helm-grep-map
-        ("C-c g" . helm-grep-ag-projectile-again)))
-;; Add a global-map binding to avoid messy lazy loading dependency.
-(define-key global-map (kbd "C-c SPC") 'helm-projectile)
+  (interactive)
+  (let ((project-root (my/helm-project-root))
+        (input helm-pattern))
+    (with-helm-alive-p
+      (helm-run-after-exit
+       (lambda ()
+         (helm-grep-ag-1 project-root nil input))))))
+(define-key global-map (kbd "C-c G") #'my/helm-grep-ag-project)
+(define-key global-map (kbd "M-s g") #'my/helm-grep-ag-project)
+(with-eval-after-load 'helm-grep
+  (define-key helm-grep-map (kbd "C-c g") #'my/helm-grep-ag-project-again))
 
 
 (provide 'init-helm)

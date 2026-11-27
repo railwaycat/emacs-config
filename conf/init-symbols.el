@@ -55,10 +55,8 @@ Also apply the toggle immediately to current buffer when it's a `prog-mode'."
   :commands (citre-mode citre-jump citre-peek
                         citre-global-create-database citre-global-update-database)
   :init
-  (require 'projectile)
-  (setq citre-project-root-function #'projectile-project-root
-        ;; Use ctags output (`ctags -R`)
-        citre-tags-file-names '("tags" ".tags")
+  ;; Use ctags output (`ctags -R`)
+  (setq citre-tags-file-names '("tags" ".tags")
         ;; 3-level lookup:
         ;; - eglot if managed
         ;; - global backend (gtags) for refs and preferred defs fallback

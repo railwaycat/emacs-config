@@ -5,8 +5,8 @@
 ;; Mutually exclusive with init-helm.  Most bindings follow the
 ;; recommendations in consult's README.  Shared with init-helm: C-c v
 ;; resumes the last session, C-c g searches `default-directory' and
-;; C-c g again widens to the whole project, C-c SPC opens the
-;; projectile switcher.
+;; C-c g again widens to the whole project, C-c SPC finds a project
+;; file (init-utils).
 ;;
 ;; consult-line, consult-ripgrep and friends use the symbol at point
 ;; as shadowed initial input; typing replaces it.
@@ -21,7 +21,6 @@
 ;;                      the project
 ;;   M-g f              consult-flycheck or consult-flymake, following
 ;;                      the enabled diagnostics module
-;;   C-c SPC            consult-projectile
 ;;   C-x C-d            consult-dir, opens the chosen directory in dired
 ;;   z                  consult-dir (dired)
 
@@ -220,17 +219,6 @@ Keep the current input as the input of the new session."
 (require 'wgrep)
 
 
-(ensure-package 'consult-projectile)
-(use-package consult-projectile
-  :after consult projectile
-  :init
-  (autoload 'projectile-project-root "projectile")
-  :custom
-  (consult-project-function (lambda (_) (projectile-project-root))))
-;; Add a global-map binding to avoid messy lazy loading dependency.
-(define-key global-map (kbd "C-c SPC") 'consult-projectile)
-
-
 (ensure-package 'consult-dir)
 (use-package consult-dir
   :defer t
@@ -238,7 +226,6 @@ Keep the current input as the input of the new session."
   ;; Act on the chosen directory by opening Dired; the default is to
   ;; prompt for a file with `find-file'.
   (consult-dir-default-command #'consult-dir-dired)
-  (consult-dir-project-list-function #'consult-dir-projectile-dirs)
   :bind
   ("C-x C-d" . consult-dir))
 (with-eval-after-load 'vertico

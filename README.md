@@ -15,7 +15,7 @@
 | 功能 | 主 | 备选 | 共用的接口和按键 |
 |---|---|---|---|
 | 包管理 | init-elpa | init-straight | `ensure-package`、`upgrade-all-packages` |
-| minibuffer 补全 | init-consult | init-helm | `C-c v` 恢复上次会话，`C-c g` 搜当前目录、再按一次搜整个项目，`C-c SPC` 切换项目 |
+| minibuffer 补全 | init-consult | init-helm | `C-c v` 恢复上次会话，`C-c g` 搜当前目录、再按一次搜整个项目，`C-c SPC` 找项目文件 |
 | buffer 内补全 | init-company | init-corfu | `C-;` 手动触发 |
 | diagnostics | init-flymake | init-flycheck | `M-n` / `M-p` |
 | 输入法 | init-rime | init-pyim | `M-j` |
@@ -42,14 +42,14 @@ PATH="$(brew --prefix)/opt/texinfo/bin:$PATH" emacs --batch -l ~/.emacs.d/init.e
 
 ## 补全与搜索
 - **init-consult**：vertico + consult + embark + marginalia + consult-dir，绑定大多照 consult README 的推荐。搜索命令以光标处的 symbol 作为初始输入。
-- **init-helm**：helm 全家桶。helm 本身没有"搜索整个项目"，借助 projectile 实现。
+- **init-helm**：helm 全家桶。helm 本身没有"搜索整个项目"，借助内置 project.el 实现。
 - **init-company** / **init-corfu**：补全候选会滤掉含中文、长数字和过长的词，corfu 下这条规则作用于 cape-dabbrev。corfu 只用 prescient 排序，过滤交给 orderless。
 
 ## 代码
 - **init-symbols**：默认用内置 etags + xref 保持轻量；citre（ctags/gtags）全局手动开关，eglot 按项目手动开关。Tree-sitter 可用时 remap major mode，语法仓库的版本按 Emacs 版本和 ABI 选择。
 - **init-flymake** / **init-flycheck**：flycheck 下 eglot 仍负责 LSP，flycheck 只负责 diagnostics。
 - **init-modes**：markdown、dockerfile、yaml、go、beancount 等。CJK 折行用 `word-wrap-by-category` 和 kinsoku，句末识别支持中文标点。
-- **init-utils**：projectile、bm、rg、dashboard、magit、vundo、ox-hugo 等。
+- **init-utils**：project.el、bm、rg、dashboard、magit、vundo、ox-hugo 等。
 
 ## 写作
 - **init-org**：TODO 关键字是 TODO/NEXT/DONE 和 DEFER/HOLD/ABORT，`NEXT` 表示正在推进。capture、refile 和归档都基于 `org-directory`，agenda 文件列表由该目录下的 `.agenda-files` 维护。强调标记前后可以直接接中文。

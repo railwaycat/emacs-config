@@ -3,7 +3,7 @@
 ;;; Commentary:
 
 ;; Key bindings:
-;;   C-c p     projectile-command-map
+;;   C-c SPC   project-find-file, prompts for a project outside one
 ;;   <f9>      bm-toggle, C-<f9> / S-<f9> for bm-next / bm-previous
 ;;   C-c r     rg-dwim
 ;;   C-c R     rg
@@ -16,19 +16,16 @@
 ;;; Code:
 
 
-(ensure-package 'projectile)
-(use-package projectile
-  :defer t
-  :bind
-  (:map projectile-mode-map
-        ("C-c p" . projectile-command-map))
-  :custom
-  (projectile-use-git-grep t)
-  :config
-  (projectile-mode t)
-  (with-eval-after-load 'projectile
-    (diminish 'projectile-mode
-              '(:eval (concat " [" (projectile-project-name) "]")))))
+;; project: built-in project.el, commands under C-x p.
+;; Loaded eagerly so the mode line can show the project name.
+(require 'project)
+;; mark project roots by hand
+(setq project-vc-extra-root-markers '(".projectile" ".project"))
+
+(define-key global-map (kbd "C-c SPC") #'project-find-file)
+
+;; project name on mode line, right before the vc segment.
+(setq project-mode-line t)
 
 ;; bm
 (ensure-package 'bm)
@@ -52,7 +49,6 @@
   :init
   (setq dashboard-items '((bookmarks . 7)
                           (projects . 5))
-        dashboard-projects-backend 'projectile
         dashboard-banner-logo-title "C-x C-c to exit Emacs"
         dashboard-bookmarks-show-base 'align
         dashboard-projects-show-base 'align
