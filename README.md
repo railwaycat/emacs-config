@@ -20,6 +20,8 @@
 
 init-local是留给各个系统配置一些系统独有、不便放入这个repo里的配置，放在`local`下。
 
+`M-x dotemacs` 可以直接打开配置目录。
+
 # 详细
 ## init-elpa
 包管理配置之一，基于内置的package.el，源里加上了MELPA。package目录按Emacs版本分开存放（比如`elpa-30.2/`），多个版本共用这份配置时互不干扰。另外装了quelpa，用来装不在ELPA/MELPA里的包。
@@ -44,12 +46,14 @@ PATH="$(brew --prefix)/opt/texinfo/bin:$PATH" emacs --batch -l ~/.emacs.d/init.e
 - upgrade-all-packages : 升级所有已安装的包，straight版实现，实际就是straight-pull-all
 
 ## init-env
-GUI下用exec-path-from-shell把shell里的PATH等环境变量同步进Emacs。
+在 `mac`、`ns` 和 `x` 下用 `exec-path-from-shell` 把 shell 里的 `PATH` 等环境变量同步进 Emacs。
 
 ## init-common
 基础的杂项配置，大致包括：备份/自动保存/lock文件分别放到`xdg-state-home`下的Emacs state目录、visible bell（mode-line-bell）、 y/n代替yes/no、tramp默认ssh、滚动行为、global-auto-revert、dired的ls参数按系统区分、bookmark（有Dropbox的机器用`~/Dropbox/dropbox.bmk`）、 macOS下删除进回收站、ibuffer（ibuffer-vc按repo分组）、savehist、 save-place、recentf、uniquify，还有让minibuffer继承调用处buffer的输入法。
 
 orderless也放在这里配置，因为consult和corfu都会用到，放这里减少重复。
+
+`which-key-mode` 可用时会在启动后启用，按下前缀键后显示后续按键。
 
 ### 按键绑定
 - C-x C-b : ibuffer（remap list-buffers）
@@ -82,6 +86,7 @@ Tab-bar:
 - C-c W : tab-bar-close-tab-by-name，通过补全选择并关闭tab
 - C-x t b : 在新tab中选择buffer（consult配置下是consult-buffer-other-tab）
 - C-x t l : tab-list，列出并批量管理当前frame里的tab；q关闭管理用的临时tab并返回
+- `C-x t v` 运行 `tab-recent`，切换到最近访问的 tab。
 - C-x t r / C-x t 0 / C-x t u : 重命名 / 关闭 / 恢复关闭的tab
 
 ## init-utils
@@ -93,12 +98,14 @@ Tab-bar:
 - C-c r : rg-dwim，直接使用当前关键词
 - C-c R : rg，带交互选项
 - C-c D : 打开Dashboard
-- C-x g : 只打开magit，不刷新，保证打开速度。按g刷新状态
+- `C-x g` 运行 `magit-status-quick`。已有状态 buffer 未在当前 frame 显示时，直接复用并跳过刷新。按 `g` 可手动刷新。
 - C-c s : scratch，开一个当前major mode的scratch buffer
 - C-x u : vundo
 
 ## init-symbols
-代码符号相关：eglot（29.1起是内置）、citre（ctags/gtags前端）、xref（搜索用ripgrep）、tree-sitter的语法源列表和major mode remap。
+代码符号相关配置包括 Eglot（Emacs 29.1 起内置）、Citre（ctags/gtags 前端）和 xref（搜索用 ripgrep）。
+
+Tree-sitter 可用时配置 major mode remap。Emacs 31 之前由这里提供语法仓库配置，并按 Tree-sitter ABI 为部分语法选用兼容版本。Emacs 31 起沿用内置 mode 提供的语法仓库配置。Elisp 的语法仓库配置在缺少时单独补上。
 
 ### 函数
 - citre-global-toggle : 全局开关citre-mode（挂/摘prog-mode-hook，对当前buffer立即生效）
@@ -157,7 +164,7 @@ consult-line/consult-ripgrep等命令会把光标处的symbol当作初始输入�
 vertico/embark部分：
 - C-c v : vertico-repeat，恢复上一次minibuffer会话（对应helm-resume）
 - RET / DEL / M-DEL : vertico-directory的目录导航（vertico内）
-- C-. : embark-act（全局和vertico内。flyspell和org里的C-.已解绑让位）
+- `C-.` 运行 `embark-act`，全局和 Vertico 中都可用。终端可用 `C-c .`，在 Org buffer 里这个键仍用于插入时间戳。
 - C-h B : embark-bindings
 - C-c C-o : embark-export（vertico内）
 
@@ -192,21 +199,20 @@ C-c g的设计和init-helm对齐。
 buffer内补全，与init-corfu互斥。backend顺序是capf（带yasnippet）、文件名、dabbrev-code、keywords、dabbrev。用company-prescient按使用频率排序。
 
 ### 函数
-- my/company-good-candidate-p : 候选过滤规则，不补全带中文的、纯数字的、超过30字符的
+- `my/company-good-candidate-p` 过滤带中文字符、至少 4 位的纯数字，以及长度至少 30 个字符的候选。
 
 ### 按键绑定
 - C-; : company-complete，手动触发补全
 - C-n / C-p : 上下选择候选（补全菜单内）
 - C-s : company-filter-candidates，在候选里过滤（补全菜单内）
 - TAB : company-complete-common-or-cycle（补全菜单内）
-- M-n / M-p : 翻看候选的文档（补全菜单内）
 - C-h : company-show-doc-buffer（补全菜单内）
 
 ## init-corfu
 buffer内补全，与init-company互斥。搭配cape补充dabbrev/文件名/keyword等来源，kind-icon显示类型图标。corfu-prescient只负责排序，过滤交给orderless，这样TAB还能补公共前缀。31之前的版本在终端里用corfu-terminal。另外取消了corfu对C-a/C-e的remap，让它们像company一样先提交候选再退出。
 
 ### 函数
-- my/corfu-good-candidate-p : cape-dabbrev的候选过滤规则，和company版本相同
+- `my/corfu-good-candidate-p` 为 `cape-dabbrev` 使用与 Company 相同的候选过滤规则。
 
 ### 按键绑定
 - C-; : completion-at-point，手动触发补全
@@ -215,7 +221,9 @@ buffer内补全，与init-company互斥。搭配cape补充dabbrev/文件名/keyw
 - C-s : corfu-insert-separator，输入orderless分隔符（补全菜单内）
 
 ## init-modes
-各种major mode的杂项配置：markdown-mode、dockerfile-mode、yaml-mode、 go-mode、beancount，以及text-mode/prog-mode的公共hook（visual-line、 flyspell、显示行尾空格）。还有CJK相关的word-wrap-by-category和把中文句号等算进sentence-end。
+配置 `markdown-mode`、`dockerfile-mode`、`yaml-mode`、`go-mode` 和 `beancount`。`text-mode` 的 hook 启用 `visual-line-mode` 和 `flyspell-mode`，`prog-mode` 的 hook 启用 `flyspell-prog-mode`。两个 hook 都会标记行尾空白。CJK 折行使用 `word-wrap-by-category` 和 `kinsoku`，句末识别也支持中文标点。
+
+Emacs 30.1 起，Markdown 和 GFM buffer 会启用 `visual-wrap-prefix-mode`，让列表和引用在软折行后保留续行缩进。
 
 ## init-yasnippet
 yasnippet加yasnippet-snippets词库，after-init时全局启用。
@@ -240,33 +248,37 @@ yasnippet加yasnippet-snippets词库，after-init时全局启用。
 - M-j : pyim-convert-string-at-point，把光标前的拼音串转成中文
 
 ## init-org
-org mode配置。org-directory优先选择`~/Dropbox/notes`，否则就是`~/notes`，和init-notes一致。TODO关键字用TODO/NEXT/DONE加DEFER/HOLD/ABORT两条序列。capture模板、refile目标、归档位置都指向org-directory下的文件，agenda文件列表放在org-directory里的`.agenda-files`维护（配合公开repo不泄露私有文件名）。还调整了emphasis的正则，让markup记号前后可以直接是中文。
+Org 配置。TODO 关键字用 TODO/NEXT/DONE 和 DEFER/HOLD/ABORT 两条序列，`NEXT` 表示正在推进。capture 模板、refile 目标和归档位置都基于 `org-directory`，agenda 文件列表由该目录下的 `.agenda-files` 维护。还调整了强调标记的正则，让标记前后可以直接接中文。
+
+Org capture 使用 Org 默认的分屏布局。`d` 和 `b` 模板启用 `visual-fill-column-mode`，在 GUI 和终端里都按 `fill-column`（默认 70 列）限制正文显示宽度，软折行只影响显示。
 
 agenda定义了三个自定义视图：d（每日dashboard）、r（每周回顾）、n（所有任务）。
 
-### 函数
-- my/org-capture-setup-windows : org-capture时准备一个简单的写作布局， 窗口够宽时右边放原来的buffer
-- org-journal : 打开journal.org并定位到文件结尾，自制的org-journal
-
 ### 按键绑定
+
 - C-c l : org-store-link
 - C-c b : org-switchb
 - C-c c : org-capture
 - C-c a : org-agenda
-- C-c j : org-journal
 
 ### 补充
-C-c ! 插入非激活当前日期，C-u前缀插入日期和时间。
+
+`C-c !` 插入非激活时间戳，日期默认是今天。加 `C-u` 前缀会同时插入时间。
 
 ## init-notes
-操作个人笔记的配置。包含了notes-find和notes-grep的定义。前者用于查找notes目录里的文件，后者用于搜索notes目录的文件内容。两个函数都能优先使用helm/consult里定义的帮助函数。
 
-个人笔记的路径优先选择`~/Dropbox/notes`，否则就是`~/notes`。
+笔记目录和 `org-directory` 使用相同的路径选择规则，有 Dropbox 时优先使用其中的笔记目录。`notes-find` 默认递归列出笔记文件供补全，`notes-grep` 默认用 `rgrep`。Helm 加载后接管文件查找和内容搜索，Consult 加载后接管内容搜索。
+
+### 函数
+
+- `journal-carry-to-today` 把日记中光标所在列表项的首行复制到当天的任务列表，并在原处标记日期。
 
 ### 按键绑定
-- C-c n g : notes-grep，grep/rg notes目录
-- C-c n f : notes-find，find/fd notes目录
-- C-c n i : notes-inbox，直接打开inbox.org文件并且定位到文件结尾
+
+- `C-c n g` 运行 `notes-grep`，搜索笔记内容。
+- `C-c n f` 运行 `notes-find`，查找笔记文件。
+- `C-c n i` 运行 `notes-inbox`，首次打开时定位到文件末尾，已有 buffer 时直接切过去。
+- `C-c j` 运行 `journal-today`，打开日记并跳到当天的任务标题，必要时创建标题。
 
 ## init-my
 自己写的一些通用小函数，不依赖外部package。
@@ -277,8 +289,8 @@ C-c ! 插入非激活当前日期，C-u前缀插入日期和时间。
 - my/smarter-move-beginning-of-line : 在行首和第一个非空白字符之间来回切换
 - my/eshell-here / my/shell-here : 在下方分屏，在当前buffer所在目录打开eshell/shell，同目录已有的会话会复用
 - my/bookmark-reload : 从bookmark-default-file重新加载书签
-- my/split-window-other : 分屏并跳过去，C-u时上下分，否则左右分
-- my/split-window-for-writing : 写作布局，窗口够宽时左右分屏，当前buffer在左，右边放上一个buffer
+- `my/split-window-other` 先关闭其他窗口，再分屏并跳过去，默认左右分，加 `C-u` 则上下分。
+- `my/split-window-for-writing` 先关闭其他窗口。窗口达到 160 列时左右分屏，左边给当前 buffer 留 90 列，右边放另一个近期使用的 buffer。
 
 ### 按键绑定
 - M-] : my/textmate-shift-right（M-】也绑了，输入法全角状态下也能用）
@@ -289,6 +301,8 @@ C-c ! 插入非激活当前日期，C-u前缀插入日期和时间。
 
 ## init-theme
 主题相关：把`themes/`加进custom-theme-load-path，里面有几个自己收的主题和一份改过的solarized。实际启用哪个主题由customize管理（custom-enabled-themes），不在这里写死。
+
+在终端里去掉 mode line 的下划线，并让 Modus 主题沿用终端的默认背景色。
 
 ## init-terminal
 终端下的配置，与init-gui互斥，init.el按window-system自动选择。内容只有鼠标相关：xterm-mouse-mode打开终端鼠标支持，调整滚轮行为（一次2行， 按住shift一次1行，不加速，滚动鼠标所在的窗口）。
@@ -306,7 +320,7 @@ macOS下的配置（mac/ns port）。option作为meta，command作为hyper，然
 
 ### 函数
 - mac-switch-meta : 在两种modifier布局之间切换（option=meta+ command=hyper，或者option不动+command=meta）
-- my/set-font-normal / my/set-font-large : 常规/大字号两套字体设置， 分别搭配苹方和新书宋
+- `my/set-font-normal` 和 `my/set-font-large` 提供常规和大字号两套设置。两套都用冬青黑体作为默认 CJK 字体，变宽字体用 Charter 搭配新书宋。
 
 ### 按键绑定
 hyper就是command键，模仿macOS习惯的一套：
@@ -332,4 +346,4 @@ X11/pgtk下的配置：设置默认字体（PragmataPro Mono），x下把Alt当�
 ## init-local
 留给每台机器放本地私有配置，文件是`local/init-local.el`，不在repo里。init.el里用`(require 'init-local nil t)`加载，文件不存在也不会报错。
 
-repo里只track了空的`local`目录，模板是根目录下的`sample.init-local.el`。
+repo 用 `local/.keep` 保留目录，模板在根目录的 `sample.init-local.el`。
