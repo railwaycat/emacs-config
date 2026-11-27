@@ -65,9 +65,9 @@ This is the Straight version for the unified interface."
 
 
 ;; use-package
-;; (setq use-package-always-ensure t)
 (setq use-package-enable-imenu-support t)
-(setq straight-use-package-by-default t)
+;; packages are installed by `ensure-package', not use-package
+(setq straight-use-package-by-default nil)
 
 
 (ensure-package 'diminish)
