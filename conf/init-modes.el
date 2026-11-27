@@ -15,6 +15,9 @@
   (markdown-gfm-uppercase-checkbox t)
   (markdown-fontify-code-blocks-natively t))
 
+(when (fboundp 'visual-wrap-prefix-mode)
+  (add-hook 'markdown-mode-hook #'visual-wrap-prefix-mode))
+
 
 (add-hook 'text-mode-hook
           (lambda ()

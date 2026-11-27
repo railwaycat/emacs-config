@@ -87,14 +87,9 @@
      (emacs-lisp . t))))
 
 ;; org-capture
-(defun my/org-capture-setup-windows ()
-  "Prepare a simple writing layout for `org-capture'."
-  (delete-other-windows)
-  (when (>= (window-total-width) 160)
-    (let ((original-buffer (org-capture-get :original-buffer 'local))
-          (right-window (split-window-right 90)))
-      (when (buffer-live-p original-buffer)
-        (set-window-buffer right-window original-buffer)))))
+(ensure-package 'visual-fill-column)
+(use-package visual-fill-column
+  :commands visual-fill-column-mode)
 
 (let ((org-capture-file-diary "diary.org")
       (org-capture-file-capture "capture.org")
@@ -114,11 +109,11 @@
           ("d" "Diary :: 日记"
            entry (file+olp+datetree ,org-capture-file-diary)
            "* %U\n%?" :kill-buffer t
-           :hook my/org-capture-setup-windows)
+           :hook visual-fill-column-mode)
           ("b" "笔记 :: 小文"
            entry (file ,org-capture-file-biji)
            "* %U\n%?" :kill-buffer t
-           :hook my/org-capture-setup-windows)
+           :hook visual-fill-column-mode)
           ;; ("i" "Tasks, for Journal"
           ;;  entry (file+olp+datetree ,org-capture-file-inbox)
           ;;  "* TODO %?\n:LOGBOOK:\n- State \"TODO\"       from              %U\n:END:\n")
