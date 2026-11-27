@@ -18,6 +18,14 @@
 (when (fboundp 'visual-wrap-prefix-mode)
   (add-hook 'markdown-mode-hook #'visual-wrap-prefix-mode))
 
+;; built-in since Emacs 31; older versions stay on markdown-mode
+(when (>= emacs-major-version 31)
+  (use-package markdown-ts-mode
+    :mode ("\\.md\\'" "\\.mdx\\'" "\\.markdown\\'")
+    :hook (markdown-ts-mode . visual-wrap-prefix-mode)
+    :config
+    (require 'markdown-ts-mode-x)))
+
 
 (add-hook 'text-mode-hook
           (lambda ()
