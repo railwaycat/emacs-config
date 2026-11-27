@@ -2,6 +2,14 @@
 
 ;;; Commentary:
 
+;; Key bindings:
+;;   C-x C-b  ibuffer (remaps `list-buffers')
+;;   <f5>     goto-line
+;;   <f6>     display-line-numbers-mode
+;;   <f8>     rename-buffer
+;;   <f12>    bookmark-bmenu-list
+;;   C-x M-c  save-buffers-kill-emacs
+
 ;;; Code:
 
 

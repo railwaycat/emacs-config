@@ -2,6 +2,23 @@
 
 ;;; Commentary:
 
+;; Commands:
+;;   notes-find              find a notes file, recursive listing by
+;;                           default, taken over by helm
+;;   notes-grep              search notes, rgrep by default, taken
+;;                           over by helm or consult
+;;   notes-inbox             open the inbox, at its end the first time
+;;   journal-today           open the journal at today's task heading,
+;;                           creating it when needed
+;;   journal-carry-to-today  copy the first line of the list item at
+;;                           point to today's tasks and mark the date
+;;
+;; Key bindings:
+;;   C-c n g  notes-grep
+;;   C-c n f  notes-find
+;;   C-c n i  notes-inbox
+;;   C-c j    journal-today
+
 ;;; Code:
 
 

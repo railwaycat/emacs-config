@@ -2,6 +2,12 @@
 
 ;;; Commentary:
 
+;; Mutually exclusive with init-flymake.  Eglot keeps LSP features,
+;; Flycheck shows and navigates diagnostics.
+;;
+;; Key bindings:
+;;   M-n / M-p  flycheck-next-error / flycheck-previous-error
+
 ;;; Code:
 
 

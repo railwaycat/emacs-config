@@ -2,6 +2,11 @@
 
 ;;; Commentary:
 
+;; 与 init-rime 互斥。默认全拼（清华词库），也装了五笔86词库。
+;;
+;; 按键绑定：
+;;   M-j  pyim-convert-string-at-point，把光标前的拼音转成中文
+
 ;;; Code:
 
 

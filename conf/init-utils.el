@@ -2,6 +2,17 @@
 
 ;;; Commentary:
 
+;; Key bindings:
+;;   C-c p     projectile-command-map
+;;   <f9>      bm-toggle, C-<f9> / S-<f9> for bm-next / bm-previous
+;;   C-c r     rg-dwim
+;;   C-c R     rg
+;;   C-c D     dashboard-open
+;;   C-x g     magit-status-quick, reuses an existing status buffer
+;;             without refresh, `g' refreshes
+;;   C-c s     scratch buffer in the current major mode
+;;   C-x u     vundo
+
 ;;; Code:
 
 

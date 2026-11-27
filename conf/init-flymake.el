@@ -2,6 +2,11 @@
 
 ;;; Commentary:
 
+;; Mutually exclusive with init-flycheck.
+;;
+;; Key bindings:
+;;   M-n / M-p  flymake-goto-next-error / flymake-goto-prev-error
+
 ;;; Code:
 
 

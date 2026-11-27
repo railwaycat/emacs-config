@@ -2,6 +2,31 @@
 
 ;;; Commentary:
 
+;; Mutually exclusive with init-consult.  Shared bindings keep the
+;; same muscle memory: C-c v resumes the last session, C-c g searches
+;; `default-directory' and C-c g again widens to the whole project,
+;; C-c SPC opens the projectile switcher.
+;;
+;; Commands:
+;;   my/helm-do-grep                plain recursive grep in
+;;                                  `default-directory'
+;;   helm-grep-ag-projectile        ripgrep in the projectile project
+;;   helm-grep-ag-projectile-again  widen a helm grep session to the
+;;                                  whole project
+;;
+;; Key bindings:
+;;   M-x, C-x C-f, C-x b, M-y, C-x r b  remapped to helm versions
+;;   C-c v              helm-resume
+;;   C-c g              helm-do-grep-ag, C-c g again for the project
+;;   C-c G / M-s g      helm-grep-ag-projectile
+;;   C-c SPC            helm-projectile
+;;   M-g i / M-g I      helm-semantic-or-imenu / helm-imenu-in-all-buffers
+;;   M-g p / M-g P      helm-browse-project / helm-projects-history
+;;   M-s d              helm-find
+;;   M-s o / M-s O      helm-occur, M-s O for multi-occur from isearch
+;;   C-c ]              helm-toggle-buffers-details (buffer list)
+;;   C-c C-l            helm-minibuffer-history (minibuffer)
+
 ;;; Code:
 
 

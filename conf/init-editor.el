@@ -2,6 +2,31 @@
 
 ;;; Commentary:
 
+;; Commands:
+;;   ffap-vlf  open the file name at point with VLF
+;;
+;; Key bindings:
+;;   M-/                  hippie-expand (remaps `dabbrev-expand')
+;;   M-c                  capitalize-dwim
+;;   C-<return>           open a new line below and move to it,
+;;                        indented outside org-mode
+;;   C-c ;                flyspell-correct-wrapper (flyspell-mode)
+;;   C-c h                symbol-overlay-put
+;;   <f4>                 symbol-overlay-jump-next
+;;   C-c d                look up the word at point, macOS dictionary
+;;                        or Bing elsewhere
+;;   M-g d                dogears-go
+;;   M-g M-b / M-g M-f    dogears-back / dogears-forward
+;;   M-g M-d / M-g M-D    dogears-list / dogears-sidebar
+;;
+;; Tab bar:
+;;   C-c w    tab-switch, a new name creates a tab with that name
+;;   C-c W    tab-bar-close-tab-by-name
+;;   C-x t v  tab-recent
+;;   C-x t b  switch-to-buffer-other-tab (consult-buffer-other-tab
+;;            with init-consult)
+;;   C-x t l  tab-list, `q' closes its temporary tab and returns
+
 ;;; Code:
 
 

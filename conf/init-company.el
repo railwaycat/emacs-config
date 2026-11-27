@@ -2,6 +2,16 @@
 
 ;;; Commentary:
 
+;; Mutually exclusive with init-corfu.  Candidates are sorted by
+;; company-prescient.
+;;
+;; Key bindings:
+;;   C-;        company-complete
+;;   C-n / C-p  select next / previous candidate (popup)
+;;   C-s        company-filter-candidates (popup)
+;;   TAB        company-complete-common-or-cycle (popup)
+;;   C-h        company-show-doc-buffer (popup)
+
 ;;; Code:
 
 

@@ -2,6 +2,29 @@
 
 ;;; Commentary:
 
+;; Commands:
+;;   my/insert-time               insert the time, full date-time
+;;                                with a prefix
+;;   my/eshell-here               open eshell below for the current
+;;                                directory, reusing a session
+;;   my/shell-here                same for shell
+;;   my/bookmark-reload           reload `bookmark-default-file'
+;;   my/split-window-other        delete other windows, split and
+;;                                move over; side by side, C-u for
+;;                                stacked
+;;   my/split-window-for-writing  delete other windows; at 160
+;;                                columns split side by side, 90
+;;                                columns on the left, a recent
+;;                                buffer on the right
+;;
+;; Key bindings:
+;;   M-] / M-[  my/textmate-shift-right / left, by `tab-width'
+;;              (M-】/M-【 work too; C-M-] shifts left in terminals)
+;;   C-a        my/smarter-move-beginning-of-line, toggles between
+;;              indentation and line start
+;;   C-c t      my/split-window-other
+;;   C-c T      my/split-window-for-writing
+
 ;;; Code:
 
 ;;;###autoload

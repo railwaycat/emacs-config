@@ -2,6 +2,14 @@
 
 ;;; Commentary:
 
+;; Package management based on straight.  Mutually exclusive with
+;; init-elpa; both provide the same interface:
+;;
+;;   ensure-package        install a package by name, or from a
+;;                         `(name :url ... [:branch ...])' recipe
+;;   upgrade-all-packages  upgrade all installed packages
+;;                         (`straight-pull-all')
+
 ;;; Code:
 
 

@@ -2,6 +2,29 @@
 
 ;;; Commentary:
 
+;; Mutually exclusive with init-helm.  Most bindings follow the
+;; recommendations in consult's README.  Shared with init-helm: C-c v
+;; resumes the last session, C-c g searches `default-directory' and
+;; C-c g again widens to the whole project, C-c SPC opens the
+;; projectile switcher.
+;;
+;; consult-line, consult-ripgrep and friends use the symbol at point
+;; as shadowed initial input; typing replaces it.
+;;
+;; Key bindings beyond consult's README:
+;;   C-c v              vertico-repeat
+;;   C-. / C-c .        embark-act, C-c . for terminals (org-mode
+;;                      keeps C-c . for timestamps)
+;;   C-h B              embark-bindings
+;;   C-c C-o            embark-export (minibuffer)
+;;   C-c g              ripgrep `default-directory', C-c g again for
+;;                      the project
+;;   M-g f              consult-flycheck or consult-flymake, following
+;;                      the enabled diagnostics module
+;;   C-c SPC            consult-projectile
+;;   C-x C-d            consult-dir, opens the chosen directory in dired
+;;   z                  consult-dir (dired)
+
 ;;; Code:
 
 (ensure-package 'vertico)

@@ -2,6 +2,14 @@
 
 ;;; Commentary:
 
+;; Package management based on package.el plus MELPA.  Mutually
+;; exclusive with init-straight; both provide the same interface:
+;;
+;;   ensure-package        install a package by name, or from a
+;;                         `(name :url ... [:branch ...])' recipe
+;;                         through quelpa
+;;   upgrade-all-packages  upgrade all installed packages
+
 ;;; Code:
 
 

@@ -2,6 +2,15 @@
 
 ;;; Commentary:
 
+;; Mutually exclusive with init-company.  corfu-prescient only sorts,
+;; orderless filters, so TAB can still complete the common prefix.
+;;
+;; Key bindings:
+;;   C-;    completion-at-point
+;;   TAB    corfu-expand (popup)
+;;   S-TAB  corfu-previous (popup)
+;;   C-s    corfu-insert-separator, for orderless (popup)
+
 ;;; Code:
 
 

@@ -2,6 +2,9 @@
 
 ;;; Commentary:
 
+;; Key bindings:
+;;   C-z  unbound, no minimizing in GUI
+
 ;;; Code:
 
 

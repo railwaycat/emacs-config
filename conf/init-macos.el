@@ -2,6 +2,15 @@
 
 ;;; Commentary:
 
+;; Option is meta and command is hyper.  The H- keys below mimic
+;; common macOS shortcuts.
+;;
+;; Commands:
+;;   mac-switch-meta    toggle option=meta/command=hyper and
+;;                      command=meta
+;;   my/set-font-normal / my/set-font-large  normal and large font
+;;                      sizes, normal is applied at startup
+
 ;;; Code:
 
 

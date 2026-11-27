@@ -3,6 +3,9 @@
 ;;; Commentary:
 ;;; YASnippet configuration with commonly used snippets setup
 
+;; Key bindings:
+;;   C-c y  yas-insert-snippet
+
 ;;; Code:
 
 (ensure-package 'yasnippet)

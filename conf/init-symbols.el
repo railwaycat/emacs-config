@@ -2,6 +2,19 @@
 
 ;;; Commentary:
 
+;; Symbol lookup stays lightweight by default: plain etags with the
+;; built-in xref.  For ctags/gtags, turn on citre with
+;; `citre-global-toggle'; for LSP, turn on eglot per project.
+;;
+;; Commands:
+;;   citre-global-toggle  toggle citre-mode for all prog-mode buffers,
+;;                        applied to the current buffer immediately
+;;   citre-peek+          peek the symbol at point, or restore the
+;;                        last peek session
+;;
+;; Key bindings:
+;;   C-c '  citre-peek+
+
 ;;; Code:
 
 (setq read-process-output-max (* 1024 1024))

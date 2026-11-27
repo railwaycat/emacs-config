@@ -2,6 +2,13 @@
 
 ;;; Commentary:
 
+;; Mutually exclusive with init-pyim.
+;;
+;; Key bindings (rime-mode):
+;;   C-c `  rime-send-menu-keybinding, sends C-` to librime to open
+;;          the schema/options menu, which TUI cannot send directly
+;;   M-j    rime-force-enable
+
 ;;; Code:
 
 

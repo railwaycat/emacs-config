@@ -2,6 +2,18 @@
 
 ;;; Commentary:
 
+;; Capture templates, refile targets and archive locations are all
+;; based on `org-directory'.
+;;
+;; Custom agenda views: d (daily dashboard), r (weekly review),
+;; n (all tasks).
+;;
+;; Key bindings:
+;;   C-c l  org-store-link
+;;   C-c b  org-switchb
+;;   C-c c  org-capture
+;;   C-c a  org-agenda
+
 ;;; Code:
 
 
