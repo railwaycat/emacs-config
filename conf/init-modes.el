@@ -32,6 +32,8 @@
             (visual-line-mode)
             (flyspell-mode)
             (setq show-trailing-whitespace t)))
+;; always on in text-mode, no need for the "Wrap" lighter
+(diminish 'visual-line-mode)
 ;; for wrap: visual line breaking of CJK text.
 (setq-default word-wrap-by-category t)
 (require 'kinsoku)

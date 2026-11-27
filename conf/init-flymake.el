@@ -13,6 +13,9 @@
 (add-hook 'text-mode-hook #'flymake-mode)
 (add-hook 'prog-mode-hook #'flymake-mode)
 
+;; shorten "Flymake" on mode line
+(setq flymake-mode-line-lighter "F")
+
 (with-eval-after-load 'flymake
   (define-key flymake-mode-map (kbd "M-n") #'flymake-goto-next-error)
   (define-key flymake-mode-map (kbd "M-p") #'flymake-goto-prev-error))

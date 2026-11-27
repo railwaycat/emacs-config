@@ -258,6 +258,11 @@
 (diminish 'abbrev-mode)
 
 
+;; outline, turned on by some major modes, e.g. markdown-ts-mode
+(with-eval-after-load 'outline
+  (diminish 'outline-minor-mode))
+
+
 ;; imenu
 (customize-set-variable 'imenu-auto-rescan t)
 

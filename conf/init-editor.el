@@ -36,6 +36,9 @@
 ;; column number on mode-bar
 (column-number-mode t)
 
+;; squeeze mode line whitespace only when it does not fit the window
+(setq mode-line-compact 'long)
+
 
 ;; line spacing, only for GUI. Value aligns with macOS Terminal
 ;; setting.

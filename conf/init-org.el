@@ -101,7 +101,10 @@
 ;; org-capture
 (ensure-package 'visual-fill-column)
 (use-package visual-fill-column
-  :commands visual-fill-column-mode)
+  :commands visual-fill-column-mode
+  :init
+  ;; the package defines no lighter, so this entry is not overridden
+  (add-to-list 'minor-mode-alist '(visual-fill-column-mode " ¶")))
 
 (let ((org-capture-file-diary "diary.org")
       (org-capture-file-capture "capture.org")
