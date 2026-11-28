@@ -96,13 +96,6 @@
     (require 'helm-files)
     (helm-do-grep-1 `(,(expand-file-name default-directory)) t))
 
-  ;; (helm-autoresize-mode t)
-  ;; helm layout -- always shows at bottom
-  ;; (setq helm-always-two-windows nil
-  ;;       helm-display-buffer-default-height 23
-  ;;       helm-default-display-buffer-functions '(display-buffer-in-side-window))
-
-  ;; (setq helm-split-window-in-side-p t)
   (setq helm-mini-default-sources '(helm-source-buffers-list
                                     helm-source-recentf
                                     helm-source-bookmarks
@@ -116,33 +109,6 @@
   (helm-popup-tip-mode 1)
   (helm-autoresize-mode 1)
   (helm-mode 1))
-
-
-(ensure-package '(helm-swoop :url "https://github.com/emacsattic/helm-swoop.git"))
-(use-package helm-swoop
-  :after helm
-  :demand t
-  ;; :bind
-  ;; ("M-s o" . helm-swoop)
-  ;; ("M-s O" . helm-multi-swoop)
-  )
-
-
-;; helm-ag
-;; C-l search in parent directory
-;; M-n to insert symbol
-;; C-c C-f enable helm-follow-mode
-(ensure-package '(helm-ag :url "https://github.com/emacsattic/helm-ag.git"))
-(use-package helm-ag
-  :after helm
-  :custom
-  (helm-ag-base-command "rg --smart-case --no-heading --color=never --line-number")
-  (helm-ag-insert-at-point 'symbol)
-  (helm-ag-fuzzy-match t)
-  ;; :bind
-  ;; ("M-s g" . helm-ag)
-  ;; ("M-s G" . helm-do-ag)
-  )
 
 
 ;; wgrep-helm
