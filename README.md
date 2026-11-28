@@ -15,7 +15,7 @@
 | 功能 | 主 | 备选 | 共用的接口和按键 |
 |---|---|---|---|
 | 包管理 | init-elpa | init-straight | `ensure-package`、`upgrade-all-packages` |
-| minibuffer 补全 | init-consult | init-helm | `C-c v` 恢复上次会话，`C-c g` 搜当前目录、再按一次搜整个项目，`C-c SPC` 找项目文件 |
+| minibuffer 补全 | init-consult | init-helm | `C-c v` 恢复上次会话，`C-c g` 搜当前目录，`C-c G` / `M-s g` 搜整个项目，`C-c SPC` 找项目文件 |
 | buffer 内补全 | init-company | init-corfu | `C-;` 手动触发 |
 | diagnostics | init-flymake | init-flycheck | `M-n` / `M-p` |
 | 输入法 | init-rime | init-pyim | `M-j` |

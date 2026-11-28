@@ -4,8 +4,8 @@
 
 ;; Mutually exclusive with init-helm.  Most bindings follow the
 ;; recommendations in consult's README.  Shared with init-helm: C-c v
-;; resumes the last session, C-c g searches `default-directory' and
-;; C-c g again widens to the whole project, C-c SPC finds a project
+;; resumes the last session, C-c g searches `default-directory',
+;; C-c G / M-s g search the whole project, C-c SPC finds a project
 ;; file (init-utils).
 ;;
 ;; consult-line, consult-ripgrep and friends use the symbol at point
@@ -17,8 +17,8 @@
 ;;                      keeps C-c . for timestamps)
 ;;   C-h B              embark-bindings
 ;;   C-c C-o            embark-export (minibuffer)
-;;   C-c g              ripgrep `default-directory', C-c g again for
-;;                      the project
+;;   C-c g              ripgrep `default-directory'
+;;   C-c G              consult-ripgrep (project), same as M-s g
 ;;   M-g f              consult-flycheck or consult-flymake, following
 ;;                      the enabled diagnostics module
 ;;   C-x C-d            consult-dir, opens the chosen directory in dired
@@ -91,13 +91,6 @@
     "Search `default-directory' recursively with ripgrep."
     (interactive)
     (consult-ripgrep default-directory))
-  (defun my/consult-ripgrep-project-again ()
-    "Search the whole project with ripgrep, within a consult grep session.
-Keep the current input as the input of the new session."
-    (interactive)
-    (let ((input (minibuffer-contents-no-properties)))
-      (run-at-time 0 nil #'consult-ripgrep nil input)
-      (minibuffer-quit-recursive-edit)))
   :bind (;; C-c bindings in `mode-specific-map'
          ("C-c M-x" . consult-mode-command)
          ;; ("C-c h" . consult-history)
@@ -133,7 +126,8 @@ Keep the current input as the input of the new session."
          ("M-s c" . consult-locate)
          ("M-s g" . consult-ripgrep) ;; use M-x for consult-grep
          ("M-s G" . consult-git-grep)
-         ("C-c g" . my/consult-ripgrep-here) ;; C-c g again search the project
+         ("C-c g" . my/consult-ripgrep-here)
+         ("C-c G" . consult-ripgrep)          ;; same as M-s g, shared with init-helm
          ("M-s l" . consult-line)
          ("M-s L" . consult-line-multi)
          ("M-s k" . consult-keep-lines)
@@ -178,6 +172,7 @@ Keep the current input as the input of the new session."
           (t (put-text-property (minibuffer-prompt-end) (point-max) 'face 'default))))
   (consult-customize
    consult-line consult-line-multi consult-ripgrep consult-grep
+   my/consult-ripgrep-here
    :initial (when-let* ((string (thing-at-point 'symbol)))
               (add-hook 'pre-command-hook 'consult-delete-default-contents)
               (propertize string 'face 'shadow)))
@@ -189,11 +184,6 @@ Keep the current input as the input of the new session."
   (setq my/notes-grep-function
         (lambda (dir initial)
           (consult-ripgrep dir initial)))
-
-  ;; C-c g within a "search here" session widens to the whole project.
-  (consult-customize my/consult-ripgrep-here
-                     :keymap (define-keymap
-                               "C-c g" #'my/consult-ripgrep-project-again))
   )
 
 

@@ -4,25 +4,28 @@
 
 ;; Mutually exclusive with init-consult.  Shared bindings keep the
 ;; same muscle memory: C-c v resumes the last session, C-c g searches
-;; `default-directory' and C-c g again widens to the whole project,
+;; `default-directory', C-c G / M-s g search the whole project,
 ;; C-c SPC finds a project file (init-utils).
 ;;
 ;; Commands:
 ;;   my/helm-do-grep                plain recursive grep in
-;;                                  `default-directory'
-;;   my/helm-grep-ag-project        ripgrep in the current project
-;;   my/helm-grep-ag-project-again  widen a helm grep session to the
-;;                                  whole project
+;;                                  `default-directory', C-u for the
+;;                                  project (M-x only, like consult-grep)
+;;   my/helm-occur-project-buffers  helm-occur in the live buffers of
+;;                                  the current project
 ;;
 ;; Key bindings:
 ;;   M-x, C-x C-f, C-x b, M-y, C-x r b  remapped to helm versions
 ;;   C-c v              helm-resume
-;;   C-c g              helm-do-grep-ag, C-c g again for the project
-;;   C-c G / M-s g      my/helm-grep-ag-project
+;;   C-c g              helm-do-grep-ag
+;;   C-c G / M-s g      helm-do-grep-ag-project
+;;   M-s G              helm-grep-do-git-grep, C-u for the whole repo
 ;;   M-g i / M-g I      helm-semantic-or-imenu / helm-imenu-in-all-buffers
 ;;   M-g p / M-g P      helm-browse-project / helm-projects-history
 ;;   M-s d              helm-find
-;;   M-s o / M-s O      helm-occur, M-s O for multi-occur from isearch
+;;   M-s o              helm-occur
+;;   M-s O              my/helm-occur-project-buffers; in isearch,
+;;                      helm-multi-occur-from-isearch
 ;;   C-c ]              helm-toggle-buffers-details (buffer list)
 ;;   C-c C-l            helm-minibuffer-history (minibuffer)
 
@@ -67,6 +70,9 @@
   ([remap find-file] . helm-find-files)
   ("C-c v" . helm-resume)
   ("C-c g" . helm-do-grep-ag)
+  ("C-c G" . helm-do-grep-ag-project)
+  ("M-s g" . helm-do-grep-ag-project)
+  ("M-s G" . helm-grep-do-git-grep)
 
   ("M-g i" . helm-semantic-or-imenu)
   ("M-g I" . helm-imenu-in-all-buffers)
@@ -74,6 +80,7 @@
   ("M-g P" . helm-projects-history)
   ("M-s d" . helm-find)
   ("M-s o" . helm-occur)
+  ("M-s O" . my/helm-occur-project-buffers)
   ([remap switch-to-buffer] . helm-mini)
   (:map helm-buffer-map
         ("C-c ]" . helm-toggle-buffers-details))
@@ -90,11 +97,27 @@
         my/notes-find-function
         (lambda (dir)
           (helm-find-files-1 dir)))
-  (defun my/helm-do-grep ()
-    "Search `default-directory' recursively with plain grep."
-    (interactive)
+  (defun my/helm-do-grep (arg)
+    "Search `default-directory' recursively with plain grep.
+With prefix ARG, search the current project root instead, falling
+back to `default-directory' outside a project."
+    (interactive "P")
     (require 'helm-files)
-    (helm-do-grep-1 `(,(expand-file-name default-directory)) t))
+    (let ((dir (or (and arg
+                        (when-let* ((project (project-current)))
+                          (project-root project)))
+                   default-directory)))
+      (helm-do-grep-1 `(,(expand-file-name dir)) t)))
+  (defun my/helm-occur-project-buffers ()
+    "Run `helm-occur' on the live buffers of the current project.
+Buffers matching `helm-boring-buffer-regexp-list' are skipped."
+    (interactive)
+    (require 'helm-buffers)
+    (helm-multi-occur-1
+     (mapcar #'get-buffer
+             (helm-skip-boring-buffers
+              (mapcar #'buffer-name (project-buffers (project-current t)))
+              nil))))
 
   (setq helm-mini-default-sources '(helm-source-buffers-list
                                     helm-source-recentf
@@ -139,32 +162,6 @@
 (ensure-package 'flyspell-correct-helm)
 (use-package flyspell-correct-helm
   :after (helm flyspell-correct))
-
-
-(defun my/helm-project-root ()
-  "Return the root of the current project, or signal an error."
-  (if-let* ((project (project-current)))
-      (project-root project)
-    (user-error "You're not in a project")))
-(defun my/helm-grep-ag-project ()
-  "Search the current project with ripgrep."
-  (interactive)
-  (require 'helm-grep)
-  (helm-grep-ag (my/helm-project-root) nil))
-(defun my/helm-grep-ag-project-again ()
-  "Search the current project with ripgrep, within a helm grep session.
-Keep the current pattern as the input of the new session."
-  (interactive)
-  (let ((project-root (my/helm-project-root))
-        (input helm-pattern))
-    (with-helm-alive-p
-      (helm-run-after-exit
-       (lambda ()
-         (helm-grep-ag-1 project-root nil input))))))
-(define-key global-map (kbd "C-c G") #'my/helm-grep-ag-project)
-(define-key global-map (kbd "M-s g") #'my/helm-grep-ag-project)
-(with-eval-after-load 'helm-grep
-  (define-key helm-grep-map (kbd "C-c g") #'my/helm-grep-ag-project-again))
 
 
 (provide 'init-helm)
