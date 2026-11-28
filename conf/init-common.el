@@ -88,7 +88,6 @@
       auto-revert-avoid-polling t
       auto-revert-verbose nil
       auto-revert-remote-files t
-      auto-revert-check-vc-info t
       global-auto-revert-non-file-buffers t)
 
 
