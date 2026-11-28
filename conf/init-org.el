@@ -103,8 +103,11 @@
 (use-package visual-fill-column
   :commands visual-fill-column-mode
   :init
-  ;; the package defines no lighter, so this entry is not overridden
-  (add-to-list 'minor-mode-alist '(visual-fill-column-mode " ¶")))
+  (add-to-list 'minor-mode-alist '(visual-fill-column-mode " ¶"))
+  ;; leave room for org-indent's virtual indentation
+  (add-hook 'org-mode-hook
+            (lambda ()
+              (setq-local visual-fill-column-extra-text-width '(0 . 7)))))
 
 (let ((org-capture-file-diary "diary.org")
       (org-capture-file-capture "capture.org")
