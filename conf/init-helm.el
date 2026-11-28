@@ -119,6 +119,22 @@ Buffers matching `helm-boring-buffer-regexp-list' are skipped."
               (mapcar #'buffer-name (project-buffers (project-current t)))
               nil))))
 
+  ;; Workaround: C-s in a helm-grep-ag session (parent directory)
+  ;; loses the input when it came from thing at point.  Sources in
+  ;; `helm-sources-using-default-as-input' search the default without
+  ;; putting it in the minibuffer, and async sources reset
+  ;; `helm-pattern' to "" after the first update, while `helm-input'
+  ;; still holds the default.
+  (defun my/helm-grep-ag-parent-keep-default (orig candidate)
+    "Call ORIG with CANDIDATE, using `helm-input' if `helm-pattern' is empty."
+    (let ((helm-pattern (if (string-empty-p helm-pattern)
+                            helm-input
+                          helm-pattern)))
+      (funcall orig candidate)))
+  (with-eval-after-load 'helm-grep
+    (advice-add 'helm-grep-ag-grep-parent-directory
+                :around #'my/helm-grep-ag-parent-keep-default))
+
   (setq helm-mini-default-sources '(helm-source-buffers-list
                                     helm-source-recentf
                                     helm-source-bookmarks
