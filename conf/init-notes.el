@@ -8,10 +8,10 @@
 ;;   notes-grep              search notes, rgrep by default, taken
 ;;                           over by helm or consult
 ;;   notes-inbox             open the inbox, at its end the first time
-;;   journal-today           open the journal at today's task heading,
-;;                           creating it when needed
+;;   journal-today           open the journal at today's entry, creating
+;;                           it when needed; with C-u, pick the date
 ;;   journal-carry-to-today  copy the first line of the list item at
-;;                           point to today's tasks and mark the date
+;;                           point to today's entry and mark the date
 ;;
 ;; Key bindings:
 ;;   C-c n g  notes-grep
@@ -80,39 +80,27 @@
 
 
 ;; Journal
-(defun journal--goto-today-task-heading ()
-  "Find or create today's task heading in the current journal buffer."
+(defun journal--goto-day (&optional date)
+  "Find or create the day entry for DATE in the current journal buffer.
+DATE is a list (MONTH DAY YEAR) and defaults to `org-today', the same
+day the \"j\" capture uses."
   (require 'org-datetree)
-  (widen)
-  (org-datetree-find-month-create (calendar-current-date))
-  (let* ((month-level (org-outline-level))
-         (task-level (1+ month-level))
-         (date (format-time-string "%Y-%m-%d"))
-         (heading-regexp
-          (format "^\\*\\{%d\\} \\[%s [^]\n]+\\] 今日事 \\[[0-9]*/[0-9]*\\][ \t]*$"
-                  task-level (regexp-quote date)))
-         task-position)
-    (save-restriction
-      (org-narrow-to-subtree)
-      (goto-char (point-min))
-      (if (re-search-forward heading-regexp nil t)
-          (setq task-position (line-beginning-position))
-        (goto-char (point-max))
-        (unless (bolp) (insert "\n"))
-        (setq task-position (point))
-        (insert (make-string task-level ?*) " "
-                (format-time-string "[%Y-%m-%d %a]")
-                " 今日事 [/]\n")))
-    (goto-char task-position)))
+  (org-datetree-find-date-create
+   (or date (calendar-gregorian-from-absolute (org-today)))))
 
-(defun journal-today ()
-  "Open the journal and move to today's task heading."
-  (interactive)
-  (find-file (expand-file-name "journal.org" org-directory))
-  (journal--goto-today-task-heading))
+(defun journal-today (&optional pick-date)
+  "Open the journal and move to today's entry, creating it when needed.
+With prefix argument PICK-DATE, prompt for the date to move to."
+  (interactive "P")
+  (require 'org)
+  (let ((date (when pick-date
+                (calendar-gregorian-from-absolute
+                 (time-to-days (org-read-date nil t))))))
+    (find-file (expand-file-name "journal.org" org-directory))
+    (journal--goto-day date)))
 
 (defun journal-carry-to-today ()
-  "Copy the plain-list item at point to today's task list."
+  "Copy the plain-list item at point to the end of today's entry body."
   (interactive)
   (unless (and buffer-file-name
                (string= (file-name-nondirectory buffer-file-name)
@@ -122,16 +110,19 @@
     (unless item
       (user-error "Point is not in a plain-list item"))
     (goto-char item)
+    ;; Drop the indentation, so a nested item lands top-level today.
+    (skip-chars-forward " \t")
     (let* ((line-end (line-end-position))
-           (item-text (buffer-substring-no-properties item line-end))
+           (item-text (buffer-substring-no-properties (point) line-end))
            (source-end (copy-marker line-end)))
       (save-excursion
         (save-restriction
-          (journal--goto-today-task-heading)
-          (org-end-of-subtree t t)
-          (unless (bolp) (insert "\n"))
-          (insert item-text "\n")
-          (forward-line -1)
+          (journal--goto-day)
+          ;; Append to the end of the day's body, before its children.
+          (let ((heading (point)))
+            (outline-next-heading)
+            (skip-chars-backward " \t\n" heading))
+          (insert "\n" item-text)
           (org-update-checkbox-count)))
       (goto-char source-end)
       (set-marker source-end nil)

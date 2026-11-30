@@ -138,7 +138,7 @@
           ("j" "Journal :: 日志"
            entry (file+olp+datetree ,org-capture-file-journal)
            "* %U :: %?"
-           :tree-type month :jump-to-captured t)
+           :jump-to-captured t)
           ("t" "Tasks :: 跟踪待办"
            entry (file ,org-capture-file-tasks)
            "* TODO %?\n:LOGBOOK:\n- State \"TODO\"       from              %U\n:END:\n")
