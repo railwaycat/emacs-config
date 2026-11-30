@@ -8,8 +8,9 @@
 ;;   notes-grep              search notes, rgrep by default, taken
 ;;                           over by helm or consult
 ;;   notes-inbox             open the inbox, at its end the first time
-;;   journal-today           open the journal at today's entry, creating
-;;                           it when needed; with C-u, pick the date
+;;   journal-today           open the journal at the end of today's
+;;                           entry body, creating the entry when needed;
+;;                           with C-u, pick the date
 ;;   journal-carry-to-today  copy the first line of the list item at
 ;;                           point to today's entry and mark the date
 ;;
@@ -88,16 +89,29 @@ day the \"j\" capture uses."
   (org-datetree-find-date-create
    (or date (calendar-gregorian-from-absolute (org-today)))))
 
+(defun journal--goto-body-end ()
+  "Move from the heading at point to the end of its body.
+That is the end of the last non-blank line before the first child, or
+the end of the heading line when the body is empty."
+  (let ((heading (point)))
+    (outline-next-heading)
+    (skip-chars-backward " \t\n" heading)))
+
 (defun journal-today (&optional pick-date)
-  "Open the journal and move to today's entry, creating it when needed.
-With prefix argument PICK-DATE, prompt for the date to move to."
+  "Open the journal at the end of today's entry body.
+The entry is created when needed.  With prefix argument PICK-DATE,
+prompt for the date to move to."
   (interactive "P")
   (require 'org)
   (let ((date (when pick-date
                 (calendar-gregorian-from-absolute
                  (time-to-days (org-read-date nil t))))))
     (find-file (expand-file-name "journal.org" org-directory))
-    (journal--goto-day date)))
+    (journal--goto-day date)
+    ;; The entry may be folded, e.g. by #+STARTUP in the file.
+    (org-fold-reveal)
+    (org-fold-show-entry)
+    (journal--goto-body-end)))
 
 (defun journal-carry-to-today ()
   "Copy the plain-list item at point to the end of today's entry body."
@@ -118,10 +132,7 @@ With prefix argument PICK-DATE, prompt for the date to move to."
       (save-excursion
         (save-restriction
           (journal--goto-day)
-          ;; Append to the end of the day's body, before its children.
-          (let ((heading (point)))
-            (outline-next-heading)
-            (skip-chars-backward " \t\n" heading))
+          (journal--goto-body-end)
           (insert "\n" item-text)
           (org-update-checkbox-count)))
       (goto-char source-end)
