@@ -54,7 +54,7 @@ PATH="$(brew --prefix)/opt/texinfo/bin:$PATH" emacs --batch -l ~/.emacs.d/init.e
 ## 写作
 - **init-org**：TODO 关键字是 TODO/NEXT/DONE 和 DEFER/HOLD/ABORT，`NEXT` 表示正在推进。capture、refile 和归档都基于 `org-directory`，agenda 文件列表由该目录下的 `.agenda-files` 维护。强调标记前后可以直接接中文。
 - **init-notes**：笔记搜索和日记，目录与 `org-directory` 用同一套规则。
-- **init-rime** / **init-pyim**：默认中文，在代码区、ascii 字符后、minibuffer 等场景自动回落到英文。
+- **init-rime** / **init-pyim**：默认中文，中英之间以空格为界自动切换：汉字+空格后、字母后走英文，英文+空格后回到中文；代码区、minibuffer 默认英文。
 - **init-yasnippet**：yasnippet 和 yasnippet-snippets。
 
 ## 平台和外观

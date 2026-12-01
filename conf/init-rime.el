@@ -13,6 +13,8 @@
 
 
 (ensure-package 'rime)
+;; rime-show-candidate 的 posframe 方式需要
+;; (ensure-package 'posframe)
 
 ;; A wrapper function to satisfy TUI
 (defun rime-send-menu-keybinding ()
@@ -29,18 +31,24 @@
         ("C-c `" . 'rime-send-menu-keybinding)
         ("M-j" . 'rime-force-enable))
   :custom
-  (rime-librime-root (concat user-emacs-directory "librime/dist"))
+  ;; macOS 用 Homebrew 的 librime；其他平台 nil：librime 在系统路径里。
+  (rime-librime-root (when (eq system-type 'darwin)
+                       "/opt/homebrew/opt/librime"))
+  ;; 完整配置部署在 user dir（默认 ~/.emacs.d/rime/），share 指向同一目录：
+  (rime-share-data-dir (locate-user-emacs-file "rime/"))
   (rime-title "[R]")
   (default-input-method "rime")
   (rime-show-candidate 'minibuffer)
+  ;; (rime-show-candidate 'posframe)
   ;; 命中任一条则该次输入走英文（默认中文，M-j 可强制中文）。
-  ;; 依次：代码区 / 大写字母 / 行首标点(半角) / ascii 后 / 英文+空格后保持英文 / minibuffer。
+  ;; 中英之间以空格为界：汉字+空格 → 英文，英文+空格 → 中文。
+  ;; 依次：代码区 / 大写字母 / 行首标点(半角) / 字母(及其后数字标点)后 /
+  ;; 汉字+空格后 / minibuffer。
   (rime-disable-predicates '(rime-predicate-prog-in-code-p
                              rime-predicate-current-uppercase-letter-p
                              rime-predicate-punctuation-line-begin-p
-                             rime-predicate-after-ascii-char-p
-                             ;; rime-predicate-after-alphabet-char-p
-                             rime-predicate-space-after-ascii-p
+                             rime-predicate-after-alphabet-char-p
+                             rime-predicate-space-after-cc-p
                              ;; minibuffer 默认英文（继承下 rime 仍可用，M-j 切中文）
                              (lambda () (minibufferp)))))
 
