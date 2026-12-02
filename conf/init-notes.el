@@ -13,6 +13,8 @@
 ;;                           with C-u, pick the date
 ;;   journal-carry-to-today  copy the first line of the list item at
 ;;                           point to today's entry and mark the date
+;;   journal-carry-to-tasks  turn the list item at point into a TODO in
+;;                           tasks.org, its leading #tags as the tags
 ;;
 ;; Key bindings:
 ;;   C-c n g  notes-grep
@@ -113,9 +115,10 @@ prompt for the date to move to."
     (org-fold-show-entry)
     (journal--goto-body-end)))
 
-(defun journal-carry-to-today ()
-  "Copy the plain-list item at point to the end of today's entry body."
-  (interactive)
+(defun journal--carry (carry-fn mark)
+  "Carry the plain-list item at point with CARRY-FN, then mark it.
+CARRY-FN is called with the first line of the item, indentation
+dropped.  Afterwards \" => MARK\" is appended to the item."
   (unless (and buffer-file-name
                (string= (file-name-nondirectory buffer-file-name)
                         "journal.org"))
@@ -124,21 +127,58 @@ prompt for the date to move to."
     (unless item
       (user-error "Point is not in a plain-list item"))
     (goto-char item)
-    ;; Drop the indentation, so a nested item lands top-level today.
     (skip-chars-forward " \t")
-    (let* ((line-end (line-end-position))
-           (item-text (buffer-substring-no-properties (point) line-end))
-           (source-end (copy-marker line-end)))
-      (save-excursion
-        (save-restriction
-          (journal--goto-day)
-          (journal--goto-body-end)
-          (insert "\n" item-text)
-          (org-update-checkbox-count)))
+    (let* ((source-end (copy-marker (line-end-position)))
+           (item-text (buffer-substring-no-properties (point) source-end)))
+      (when (string-match-p " => \\(tasks\\|\\[[^]]*\\]\\)\\'" item-text)
+        (user-error "Item has already been carried"))
+      (save-current-buffer (funcall carry-fn item-text))
       (goto-char source-end)
       (set-marker source-end nil)
-      (insert " => " (format-time-string "[%Y-%m-%d %a]"))
-      (message "Carried item to today's journal"))))
+      (insert " => " mark))))
+
+(defun journal-carry-to-today ()
+  "Copy the plain-list item at point to the end of today's entry body."
+  (interactive)
+  (journal--carry
+   (lambda (item-text)
+     (save-excursion
+       (save-restriction
+         (journal--goto-day)
+         (journal--goto-body-end)
+         (insert "\n" item-text)
+         (org-update-checkbox-count))))
+   (format-time-string "[%Y-%m-%d %a]"))
+  (message "Carried item to today's journal"))
+
+(defun journal-carry-to-tasks ()
+  "Turn the plain-list item at point into a TODO at the end of tasks.org.
+Leading #tag markers become its tags and leading @context markers are
+dropped.  The item stays unchecked and gets marked with \"=> tasks\"."
+  (interactive)
+  (journal--carry
+   (lambda (item-text)
+     ;; Drop the bullet, the checkbox and the leading #/@ words; the
+     ;; rest is the title.
+     (string-match "\\`\\S-+[ \t]+\\(?:\\[\\(.\\)\\][ \t]*\\)?" item-text)
+     (when (equal (match-string 1 item-text) "X")
+       (user-error "Item is already checked"))
+     (let ((words (split-string (substring item-text (match-end 0))
+                                "[ \t]+" t))
+           tags)
+       (while (and words (string-match-p "\\`[#@]" (car words)))
+         (let ((word (pop words)))
+           (when (string-prefix-p "#" word)
+             (push (substring word 1) tags))))
+       (unless words
+         (user-error "Item has no text besides markers"))
+       (org-capture nil "t")
+       (insert (string-join words " "))
+       (when tags
+         (org-set-tags (nreverse tags)))
+       (org-capture-finalize)))
+   "tasks")
+  (message "Carried item to tasks"))
 
 (define-key global-map (kbd "C-c j") #'journal-today)
 
