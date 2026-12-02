@@ -59,6 +59,29 @@
   (setq-default pyim-punctuation-half-width-functions
                 '(pyim-probe-punctuation-line-beginning
                   pyim-probe-punctuation-after-punctuation))
+  ;; 标点表定制
+  (setq pyim-punctuation-dict
+        '(("'" "‘" "’")
+          ("\"" "“" "”")
+          ("," "，")
+          ("." "。")
+          ("?" "？")
+          ("!" "！")
+          (";" "；")
+          (":" "：")
+          ("<" "《")
+          (">" "》")
+          ("(" "（")
+          (")" "）")
+          ("[" "「")
+          ("]" "」")
+          ("{" "『")
+          ("}" "』")
+          ("\\" "、")
+          ("|" "·")
+          ("$" "￥")
+          ("^" "……")
+          ("_" "——")))
 
   ;; 仓颉设置
   ;; (use-package pyim-cangjiedict
