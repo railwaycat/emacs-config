@@ -12,7 +12,8 @@
 ;;                           entry body, creating the entry when needed;
 ;;                           with C-u, pick the date
 ;;   journal-carry-to-today  copy the first line of the list item at
-;;                           point to today's entry and mark the date
+;;                           point to today's entry and mark the date;
+;;                           with C-u, pick the date
 ;;   journal-carry-to-tasks  turn the list item at point into a TODO in
 ;;                           tasks.org, its leading #tags as the tags
 ;;
@@ -99,15 +100,21 @@ the end of the heading line when the body is empty."
     (outline-next-heading)
     (skip-chars-backward " \t\n" heading)))
 
+(defun journal--read-date (pick-date)
+  "Return `org-today' as a list (MONTH DAY YEAR).
+With PICK-DATE non-nil, prompt for the date instead."
+  (require 'org)
+  (calendar-gregorian-from-absolute
+   (if pick-date
+       (time-to-days (org-read-date nil t))
+     (org-today))))
+
 (defun journal-today (&optional pick-date)
   "Open the journal at the end of today's entry body.
 The entry is created when needed.  With prefix argument PICK-DATE,
 prompt for the date to move to."
   (interactive "P")
-  (require 'org)
-  (let ((date (when pick-date
-                (calendar-gregorian-from-absolute
-                 (time-to-days (org-read-date nil t))))))
+  (let ((date (journal--read-date pick-date)))
     (find-file (expand-file-name "journal.org" org-directory))
     (journal--goto-day date)
     ;; The entry may be folded, e.g. by #+STARTUP in the file.
@@ -137,19 +144,22 @@ dropped.  Afterwards \" => MARK\" is appended to the item."
       (set-marker source-end nil)
       (insert " => " mark))))
 
-(defun journal-carry-to-today ()
-  "Copy the plain-list item at point to the end of today's entry body."
-  (interactive)
-  (journal--carry
-   (lambda (item-text)
-     (save-excursion
-       (save-restriction
-         (journal--goto-day)
-         (journal--goto-body-end)
-         (insert "\n" item-text)
-         (org-update-checkbox-count))))
-   (format-time-string "[%Y-%m-%d %a]"))
-  (message "Carried item to today's journal"))
+(defun journal-carry-to-today (&optional pick-date)
+  "Copy the plain-list item at point to the end of today's entry body.
+With prefix argument PICK-DATE, prompt for the date to copy it to."
+  (interactive "P")
+  (let* ((date (journal--read-date pick-date))
+         (time (org-time-from-absolute date)))
+    (journal--carry
+     (lambda (item-text)
+       (save-excursion
+         (save-restriction
+           (journal--goto-day date)
+           (journal--goto-body-end)
+           (insert "\n" item-text)
+           (org-update-checkbox-count))))
+     (format-time-string "[%Y-%m-%d %a]" time))
+    (message "Carried item to %s" (format-time-string "%Y-%m-%d" time))))
 
 (defun journal-carry-to-tasks ()
   "Turn the plain-list item at point into a TODO at the end of tasks.org.
