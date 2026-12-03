@@ -122,10 +122,11 @@ prompt for the date to move to."
     (org-fold-show-entry)
     (journal--goto-body-end)))
 
-(defun journal--carry (carry-fn mark)
+(defun journal--carry (carry-fn)
   "Carry the plain-list item at point with CARRY-FN, then mark it.
 CARRY-FN is called with the first line of the item, indentation
-dropped.  Afterwards \" => MARK\" is appended to the item."
+dropped, and returns MARK.  Afterwards \" => MARK\" is appended to
+the item."
   (unless (and buffer-file-name
                (string= (file-name-nondirectory buffer-file-name)
                         "journal.org"))
@@ -137,12 +138,12 @@ dropped.  Afterwards \" => MARK\" is appended to the item."
     (skip-chars-forward " \t")
     (let* ((source-end (copy-marker (line-end-position)))
            (item-text (buffer-substring-no-properties (point) source-end)))
-      (when (string-match-p " => \\(tasks\\|\\[[^]]*\\]\\)\\'" item-text)
+      (when (string-match-p " => \\(tasks\\|\\[.*\\]\\)\\'" item-text)
         (user-error "Item has already been carried"))
-      (save-current-buffer (funcall carry-fn item-text))
-      (goto-char source-end)
-      (set-marker source-end nil)
-      (insert " => " mark))))
+      (let ((mark (save-current-buffer (funcall carry-fn item-text))))
+        (goto-char source-end)
+        (set-marker source-end nil)
+        (insert " => " mark)))))
 
 (defun journal-carry-to-today (&optional pick-date)
   "Copy the plain-list item at point to the end of today's entry body.
@@ -157,14 +158,15 @@ With prefix argument PICK-DATE, prompt for the date to copy it to."
            (journal--goto-day date)
            (journal--goto-body-end)
            (insert "\n" item-text)
-           (org-update-checkbox-count))))
-     (format-time-string "[%Y-%m-%d %a]" time))
+           (org-update-checkbox-count)))
+       (format-time-string "[%Y-%m-%d %a]" time)))
     (message "Carried item to %s" (format-time-string "%Y-%m-%d" time))))
 
 (defun journal-carry-to-tasks ()
   "Turn the plain-list item at point into a TODO at the end of tasks.org.
 Leading #tag markers become its tags and leading @context markers are
-dropped.  The item stays unchecked and gets marked with \"=> tasks\"."
+dropped.  The item stays unchecked and gets marked with \"=> tasks\",
+an ID link to the TODO."
   (interactive)
   (journal--carry
    (lambda (item-text)
@@ -186,8 +188,9 @@ dropped.  The item stays unchecked and gets marked with \"=> tasks\"."
        (insert (string-join words " "))
        (when tags
          (org-set-tags (nreverse tags)))
-       (org-capture-finalize)))
-   "tasks")
+       (let ((id (org-id-get-create)))
+         (org-capture-finalize)
+         (org-link-make-string (concat "id:" id) "tasks")))))
   (message "Carried item to tasks"))
 
 (define-key global-map (kbd "C-c j") #'journal-today)

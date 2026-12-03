@@ -72,6 +72,12 @@
           (nil :maxlevel . 3))))
 
 
+;; keep org-id's state with the other state files, see init-common
+(require 'xdg)
+(setq org-id-locations-file
+      (expand-file-name "emacs/org-id-locations" (xdg-state-home)))
+
+
 ;; Archive
 ;; header example 1: #+ARCHIVE: ./logbook/archived.org::datetree/
 ;; header example 2: #+ARCHIVE: ./archived.org::* Tasks
@@ -141,7 +147,9 @@
            :jump-to-captured t)
           ("t" "Tasks :: 跟踪待办"
            entry (file ,org-capture-file-tasks)
-           "* TODO %?\n:LOGBOOK:\n- State \"TODO\"       from              %U\n:END:\n")
+           "* TODO %?\n:LOGBOOK:\n- State \"TODO\"       from              %U\n:END:\n"
+           ;; an ID keeps links to the task working after renaming or archiving
+           :prepare-finalize org-id-get-create)
           ;; ("p" "Public Inbox"
           ;;  plain (file ,org-capture-file-public)
           ;;  "%U\\\\\n%?%i" :kill-buffer t :empty-lines 1 :prepend t)
