@@ -75,6 +75,15 @@
 ;;               ("C-c C-r" . nil)))
 
 
+;; comint, shell-mode (M-x shell)
+(with-eval-after-load 'comint
+  (setq comint-prompt-read-only t
+        comint-input-ignoredups t
+        comint-scroll-to-bottom-on-input t
+        comint-pager "cat")
+  (add-hook 'comint-output-filter-functions #'comint-osc-process-output))
+
+
 (add-hook 'nxml-mode-hook (lambda ()
                             (flyspell-mode -1)))
 

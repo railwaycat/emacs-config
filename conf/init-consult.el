@@ -158,6 +158,10 @@
   ;; Use Consult to select xref locations with preview
   (setq xref-show-xrefs-function #'consult-xref
         xref-show-definitions-function #'consult-xref)
+
+  ;; completion-at-point through vertico where no corfu popup takes it
+  ;; e.g. TAB in shell-mode
+  (setq completion-in-region-function #'consult-completion-in-region)
   :config
   (consult-customize
    consult-theme

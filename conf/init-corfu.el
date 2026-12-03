@@ -26,6 +26,7 @@
         ("C-s" . corfu-insert-separator))
   :custom
   (corfu-auto t)
+  (global-corfu-modes '((not eshell-mode shell-mode) t))
   (corfu-min-width 35)
   (corfu-separator ?\s)
   (corfu-quit-no-match 'separator)
