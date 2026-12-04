@@ -23,6 +23,7 @@
 ;;                      the enabled diagnostics module
 ;;   C-x C-d            consult-dir, opens the chosen directory in dired
 ;;   z                  consult-dir (dired)
+;;   M-r                consult-history (comint, e.g. shell-mode)
 
 ;;; Code:
 
@@ -189,6 +190,12 @@
         (lambda (dir initial)
           (consult-ripgrep dir initial)))
   )
+
+
+;; shell-mode and other comint buffers: pick input history with
+;; consult instead of the built-in regexp isearch.
+(with-eval-after-load 'comint
+  (define-key comint-mode-map (kbd "M-r") #'consult-history))
 
 
 (cond
