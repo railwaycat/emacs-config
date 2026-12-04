@@ -54,8 +54,8 @@
         dashboard-projects-show-base 'align
         dashboard-startup-banner
         (if window-system
-            (concat user-emacs-directory "logo1.png")
-          (concat user-emacs-directory "logo3.txt")))
+            (concat user-emacs-directory "etc/logo1.png")
+          (concat user-emacs-directory "etc/logo3.txt")))
   :bind
   ("C-c D" . dashboard-open)
   :config

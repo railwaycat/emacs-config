@@ -1,7 +1,8 @@
 *
 !.gitignore
 !README.md
-!logo*.*
+!etc
+!etc/**
 !conf
 !conf/**
 !early-init.el
