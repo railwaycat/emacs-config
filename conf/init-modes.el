@@ -83,6 +83,26 @@
         comint-pager "cat")
   (add-hook 'comint-output-filter-functions #'comint-osc-process-output))
 
+(setq explicit-shell-file-name "bash"
+      explicit-bash-args
+      (list "--noediting" "--rcfile"
+            (expand-file-name "etc/bashrc" user-emacs-directory)
+            "-i"))
+
+;; $EDITOR in M-x shell opens the file in this Emacs; finish with
+;; C-c C-c, abort with C-c C-k.
+(ensure-package 'with-editor)
+(defun my/shell-export-editor ()
+  "Point $EDITOR of this shell at the current Emacs, without waiting."
+  (require 'with-editor)
+  (when-let* ((proc (get-buffer-process (current-buffer))))
+    (add-hook 'comint-output-filter-functions
+              #'with-editor-output-filter nil t)
+    (process-send-string
+     proc (format " export EDITOR=%s\n"
+                  (shell-quote-argument with-editor-sleeping-editor)))))
+(add-hook 'shell-mode-hook #'my/shell-export-editor)
+
 
 (add-hook 'nxml-mode-hook (lambda ()
                             (flyspell-mode -1)))

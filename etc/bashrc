@@ -1,0 +1,31 @@
+# etc/bashrc --- basic bashrc for Emacs shell-mode  -*- mode: sh -*-
+
+PS1='\w \$ '
+
+# History
+HISTCONTROL=ignoreboth
+shopt -s histappend
+
+# macOS /bin/bash 3.2 greets with a "default shell is now zsh" notice
+export BASH_SILENCE_DEPRECATION_WARNING=1
+
+
+# No pager in a dumb terminal
+export PAGER=cat GIT_PAGER=cat
+
+
+# OSC 7
+__emacs_osc7() {
+    local status=$? dir=${PWD//\%/%25}
+    dir=${dir//\#/%23}
+    printf '\033]7;file://%s%s\033\\' "$HOSTNAME" "$dir"
+    return $status
+}
+PROMPT_COMMAND=__emacs_osc7
+
+
+# local/bashrc, if present
+__emacs_local_rc="${BASH_SOURCE[0]%/*}/../local/bashrc"
+[ -r "$__emacs_local_rc" ] && . "$__emacs_local_rc"
+unset __emacs_local_rc
+
