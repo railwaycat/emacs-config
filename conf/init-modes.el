@@ -76,6 +76,8 @@
 
 
 ;; comint, shell-mode (M-x shell)
+(define-key global-map (kbd "C-!") #'shell)
+
 (with-eval-after-load 'comint
   (setq comint-prompt-read-only t
         comint-input-ignoredups t
