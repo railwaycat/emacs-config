@@ -11,8 +11,8 @@
 ;;   journal-today           open the journal at the end of today's
 ;;                           entry body, creating the entry when needed;
 ;;                           with C-u, pick the date
-;;   journal-carry-to-today  copy the first line of the list item at
-;;                           point to today's entry and mark the date;
+;;   journal-carry-to-today  copy the whole list item at point to
+;;                           today's entry and mark the date;
 ;;                           with C-u, pick the date
 ;;   journal-carry-to-tasks  turn the list item at point into a TODO in
 ;;                           tasks.org, its leading #tags as the tags
@@ -122,11 +122,17 @@ prompt for the date to move to."
     (org-fold-show-entry)
     (journal--goto-body-end)))
 
+(defun journal--item-text (begin end indentation)
+  "Copy BEGIN through END, removing INDENTATION columns from each line."
+  (let ((text (org-remove-indentation
+               (buffer-substring-no-properties begin end) indentation)))
+    ;; A star bullet at column zero would become an Org heading.
+    (replace-regexp-in-string "^\\*\\([ \t]\\|$\\)" "-\\1" text)))
+
 (defun journal--carry (carry-fn)
   "Carry the plain-list item at point with CARRY-FN, then mark it.
-CARRY-FN is called with the first line of the item, indentation
-dropped, and returns MARK.  Afterwards \" => MARK\" is appended to
-the item."
+CARRY-FN is called at the item's beginning with its end position
+and returns MARK.  Append \" => MARK\" to the source item's first line."
   (unless (and buffer-file-name
                (string= (file-name-nondirectory buffer-file-name)
                         "journal.org"))
@@ -135,12 +141,15 @@ the item."
     (unless item
       (user-error "Point is not in a plain-list item"))
     (goto-char item)
-    (skip-chars-forward " \t")
-    (let* ((source-end (copy-marker (line-end-position)))
-           (item-text (buffer-substring-no-properties (point) source-end)))
-      (when (string-match-p " => \\(tasks\\|\\[.*\\]\\)\\'" item-text)
+    (let* ((struct (org-list-struct))
+           (source-end (copy-marker (line-end-position)))
+           (end (org-list-get-item-end-before-blank item struct)))
+      (when (member (org-list-get-checkbox item struct) '("[X]" "[x]"))
+        (user-error "Item is already checked"))
+      (when (save-excursion
+              (re-search-forward " => \\(tasks\\|\\[.*\\]\\)$" source-end t))
         (user-error "Item has already been carried"))
-      (let ((mark (save-current-buffer (funcall carry-fn item-text))))
+      (let ((mark (save-current-buffer (funcall carry-fn end))))
         (goto-char source-end)
         (set-marker source-end nil)
         (insert " => " mark)))))
@@ -152,42 +161,50 @@ With prefix argument PICK-DATE, prompt for the date to copy it to."
   (let* ((date (journal--read-date pick-date))
          (time (org-time-from-absolute date)))
     (journal--carry
-     (lambda (item-text)
-       (save-excursion
-         (save-restriction
-           (journal--goto-day date)
-           (journal--goto-body-end)
-           (insert "\n" item-text)
-           (org-update-checkbox-count)))
+     (lambda (end)
+       (let ((text (journal--item-text (point) end (current-indentation))))
+         (save-excursion
+           (save-restriction
+             (journal--goto-day date)
+             (journal--goto-body-end)
+             (insert "\n" text)
+             (org-update-checkbox-count))))
        (format-time-string "[%Y-%m-%d %a]" time)))
     (message "Carried item to %s" (format-time-string "%Y-%m-%d" time))))
 
 (defun journal-carry-to-tasks ()
   "Turn the plain-list item at point into a TODO at the end of tasks.org.
 Leading #tag markers become its tags and leading @context markers are
-dropped.  The item stays unchecked and gets marked with \"=> tasks\",
+dropped.  Continuation lines become the TODO body.
+The item stays unchecked and gets marked with \"=> tasks\",
 an ID link to the TODO."
   (interactive)
   (journal--carry
-   (lambda (item-text)
-     ;; Drop the bullet, the checkbox and the leading #/@ words; the
-     ;; rest is the title.
-     (string-match "\\`\\S-+[ \t]+\\(?:\\[\\(.\\)\\][ \t]*\\)?" item-text)
-     (when (equal (match-string 1 item-text) "X")
-       (user-error "Item is already checked"))
-     (let ((words (split-string (substring item-text (match-end 0))
-                                "[ \t]+" t))
-           tags)
-       (while (and words (string-match-p "\\`[#@]" (car words)))
-         (let ((word (pop words)))
-           (when (string-prefix-p "#" word)
-             (push (substring word 1) tags))))
-       (unless words
+   (lambda (end)
+     (let ((body-indent (org-list-item-body-column (point)))
+           tags title body)
+       (looking-at org-list-full-item-re)
+       ;; A description term before " :: " belongs to the title.
+       (goto-char (or (match-beginning 4) (match-end 0)))
+       (while (looking-at "\\([#@]\\)\\([^ \t\n]+\\)[ \t]*")
+         (when (equal (match-string 1) "#")
+           (push (match-string-no-properties 2) tags))
+         (goto-char (match-end 0)))
+       (setq title (buffer-substring-no-properties (point) (line-end-position)))
+       (when (string-blank-p title)
          (user-error "Item has no text besides markers"))
+       (when (< (line-end-position) end)
+         (forward-line 1)
+         (setq body (journal--item-text (point) end body-indent)))
        (org-capture nil "t")
-       (insert (string-join words " "))
+       (insert title)
        (when tags
          (org-set-tags (nreverse tags)))
+       (when body
+         (save-excursion
+           (goto-char (point-max))
+           (unless (bolp) (insert "\n"))
+           (insert body "\n")))
        (let ((id (org-id-get-create)))
          (org-capture-finalize)
          (org-link-make-string (concat "id:" id) "tasks")))))
