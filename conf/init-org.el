@@ -148,8 +148,9 @@
           ("t" "Tasks :: 跟踪待办"
            entry (file ,org-capture-file-tasks)
            "* TODO %?\n:LOGBOOK:\n- State \"TODO\"       from              %U\n:END:\n"
-           ;; an ID keeps links to the task working after renaming or archiving
-           :prepare-finalize org-id-get-create)
+           ;; Add an ID for task tracking
+           :before-finalize (lambda ()
+                              (org-id-get org-capture-last-stored-marker 'create)))
           ;; ("p" "Public Inbox"
           ;;  plain (file ,org-capture-file-public)
           ;;  "%U\\\\\n%?%i" :kill-buffer t :empty-lines 1 :prepend t)

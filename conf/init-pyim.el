@@ -59,6 +59,10 @@
   (setq-default pyim-punctuation-half-width-functions
                 '(pyim-probe-punctuation-line-beginning
                   pyim-probe-punctuation-after-punctuation))
+  ;; 这些符号不在下方的转换表里，紧跟它们的标点也用半角。
+  (setq-default pyim-punctuation-escape-list
+                (cl-union (string-to-list "/-+*=&#%@~`")
+                          (default-value 'pyim-punctuation-escape-list)))
   ;; 标点表定制
   (setq pyim-punctuation-dict
         '(("'" "‘" "’")

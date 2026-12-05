@@ -89,6 +89,12 @@
             (expand-file-name "etc/bashrc" user-emacs-directory)
             "-i"))
 
+;; Let Bash read the remote host's ~/.bashrc in TRAMP shells.
+(connection-local-set-profile-variables
+ 'my-remote-bash
+ '((explicit-bash-args . ("--noediting" "-i"))))
+(connection-local-set-profiles '(:application tramp) 'my-remote-bash)
+
 ;; $EDITOR in M-x shell opens the file in this Emacs; finish with
 ;; C-c C-c, abort with C-c C-k.
 (ensure-package 'with-editor)
