@@ -27,9 +27,16 @@
     (require 'markdown-ts-mode-x)))
 
 
+(ensure-package 'visual-fill-column)
+(use-package visual-fill-column
+  :commands visual-fill-column-mode
+  :init
+  (add-to-list 'minor-mode-alist '(visual-fill-column-mode " ¶")))
+
 (add-hook 'text-mode-hook
           (lambda ()
             (visual-line-mode)
+            (visual-fill-column-mode)
             (flyspell-mode)
             (setq show-trailing-whitespace t)))
 ;; always on in text-mode, no need for the "Wrap" lighter

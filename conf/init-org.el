@@ -36,6 +36,13 @@
 (setq org-startup-indented t
       org-indent-indentation-per-level 1
       org-indent-mode-turns-on-hiding-stars t)
+;; leave room for org-indent's virtual indentation. org-mode-hook runs
+;; after text-mode-hook, so re-enable to apply the new width.
+(add-hook 'org-mode-hook
+          (lambda ()
+            (setq-local visual-fill-column-extra-text-width '(0 . 7))
+            (when (bound-and-true-p visual-fill-column-mode)
+              (visual-fill-column-mode 1))))
 ;; no new line between entries (heading/list)
 (setq org-blank-before-new-entry '((heading . nil)
                                    (plain-list-item . nil)))
@@ -105,17 +112,7 @@
      (emacs-lisp . t))))
 
 ;; org-capture
-(ensure-package 'visual-fill-column)
-(use-package visual-fill-column
-  :commands visual-fill-column-mode
-  :init
-  (add-to-list 'minor-mode-alist '(visual-fill-column-mode " ¶"))
-  ;; leave room for org-indent's virtual indentation
-  (add-hook 'org-mode-hook
-            (lambda ()
-              (setq-local visual-fill-column-extra-text-width '(0 . 7)))))
-
-(let ((org-capture-file-diary "diary.org")
+(let((org-capture-file-diary "diary.org")
       (org-capture-file-capture "capture.org")
       (org-capture-file-capture-work "capture_work.org")
       (org-capture-file-inbox "inbox.org")
