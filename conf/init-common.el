@@ -74,7 +74,7 @@
 ;; scroll
 (setq scroll-step 1
       scroll-margin 3
-      scroll-conservatively 100)
+      scroll-conservatively 101)
 
 
 ;; right click for context menu
