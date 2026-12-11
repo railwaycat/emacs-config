@@ -117,7 +117,8 @@ Also apply the toggle immediately to current buffer when it's a `prog-mode'."
     (setq treesit-language-source-alist
           `((python "https://github.com/tree-sitter/tree-sitter-python"
                     ,(when (< (treesit-library-abi-version) 15) "v0.23.6"))
-            (bash "https://github.com/tree-sitter/tree-sitter-bash")
+            (bash "https://github.com/tree-sitter/tree-sitter-bash"
+                  ,(when (< (treesit-library-abi-version) 15) "v0.23.3"))
             (c "https://github.com/tree-sitter/tree-sitter-c"
                ,(when (< (treesit-library-abi-version) 15) "v0.23.4"))
             (cpp "https://github.com/tree-sitter/tree-sitter-cpp")
